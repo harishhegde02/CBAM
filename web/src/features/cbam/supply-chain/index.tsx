@@ -33,6 +33,7 @@ import {
 } from '@/components/ui/card'
 import { Main } from '@/components/layout/main'
 import { CbamTopBar } from '../components/cbam-top-bar'
+import { AssessmentPicker, SectorMapPreview } from '../sectors/assessment-view'
 import { PageHeader } from '../components/page-header'
 import { fmt } from '../insights/format'
 import { useServerWorkspace } from '../lib/use-server-workspace'
@@ -466,11 +467,14 @@ export function SupplyChainRiskMapPage() {
     <>
       <CbamTopBar />
       <Main>
+        <AssessmentPicker to='/supply-chain' />
+        <SectorMapPreview />
         <div className='space-y-6'>
           <PageHeader
-            title='Supply chain risk map'
+            title='Steel fastener supply chain risk map'
             description='Stage-by-stage factory flow (Wire Rod → Forging → Heat Treatment → Coating → Export) highlighting where missing data and high CBAM emissions sit.'
           >
+            <Link className='text-sm underline' to='/sectors'>View sector assessments</Link>
             <Badge
               variant='outline'
               className={cn(

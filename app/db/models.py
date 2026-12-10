@@ -7,8 +7,10 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     Integer,
+    JSON,
     String,
     Text,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import relationship, synonym
 from app.db.database import Base
@@ -583,3 +585,24 @@ def _guard_factor_register(session, flush_context, instances):
     for obj in session.deleted:
         if isinstance(obj, (EmissionFactor, FactorSet)):
             raise ImmutableFactorError(f"{type(obj).__name__} rows cannot be deleted.")
+
+class SectorAssessment(Base):
+    """Saved multi-sector estimates with the evidence and units used at calculation time."""
+    __tablename__ = "sector_assessments"
+
+    id = Column(Integer, primary_key=True)
+    report = Column(JSON, nullable=False)
+
+
+class SectorReviewEvent(Base):
+    __tablename__ = "sector_review_events"
+    __table_args__ = (UniqueConstraint("assessment_id", "to_status"),)
+
+    id = Column(Integer, primary_key=True)
+    assessment_id = Column(Integer, ForeignKey("sector_assessments.id"), nullable=False, index=True)
+    to_status = Column(String(30), nullable=False)
+    actor = Column(String(100), nullable=False)
+    role = Column(String(30), nullable=False)
+    note = Column(Text, nullable=False)
+    details = Column(JSON, nullable=False)
+    timestamp = Column(DateTime, default=utc_now)

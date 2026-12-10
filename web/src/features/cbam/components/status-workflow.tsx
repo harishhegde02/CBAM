@@ -61,11 +61,13 @@ export function StatusWorkflow({
   passport,
   history,
   onChanged,
+  onTransition,
 }: {
   workspaceId: string
-  passport: PassportState
+  passport: Pick<PassportState, 'allowed_next' | 'required_role' | 'status' | 'version_number' | 'status_wording' | 'verifier_details'>
   history: HistoryRow[]
   onChanged: () => void
+  onTransition?: (body: Parameters<typeof transitionPassport>[1]) => Promise<unknown>
 }) {
   const actingAs = useCbamStore((s) => s.actingAs)
   const setReviewStatus = useCbamStore((s) => s.setReviewStatus)
@@ -86,14 +88,18 @@ export function StatusWorkflow({
     try {
       const fields: Record<string, unknown> = { ...extra }
       if (next === 'User-Confirmed') fields.declaration = declaration
-      await transitionPassport(workspaceId, {
+      const body = {
         to: next,
         note,
         actor: actingAs.name.trim(),
         role: actingAs.role,
         extra_fields: fields,
-      })
-      setReviewStatus(next)
+      }
+      if (onTransition) await onTransition(body)
+      else {
+        await transitionPassport(workspaceId, body)
+        setReviewStatus(next)
+      }
       toast.success(`Passport moved to ${next}.`)
       setNote('')
       setExtra({})
@@ -120,8 +126,7 @@ export function StatusWorkflow({
         </CardTitle>
         <CardDescription>
           Each passport version carries one status and moves only one step at a
-          time. Editing any input, override, assumption or the factor set
-          creates a new Draft version.
+          time. {onTransition ? 'Each saved assessment is a separate review snapshot.' : 'Editing inputs, overrides, assumptions or the factor set creates a new Draft version.'}
         </CardDescription>
       </CardHeader>
       <CardContent className='space-y-5'>

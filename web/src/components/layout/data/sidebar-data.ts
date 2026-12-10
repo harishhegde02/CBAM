@@ -37,6 +37,11 @@ export const sidebarData: SidebarData = {
       title: 'Workflow',
       items: [
         {
+          title: 'Sector assessments',
+          url: '/sectors',
+          icon: ClipboardCheck,
+        },
+        {
           title: 'Workspace',
           url: '/workspace',
           icon: Building2,

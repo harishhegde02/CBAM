@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import {
@@ -150,7 +150,8 @@ export function WorkspacePage() {
             <CardHeader>
               <CardTitle>Target product</CardTitle>
               <CardDescription>
-                The pilot vertical slice covers steel fasteners under CN 7318.
+                This document workflow covers steel fasteners under CN 7318.{' '}
+                <Link to='/sectors' className='underline'>Open assessments for all six CBAM sectors</Link>.
               </CardDescription>
             </CardHeader>
             <CardContent className='space-y-4'>

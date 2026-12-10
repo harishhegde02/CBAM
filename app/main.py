@@ -4,6 +4,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.db.database import init_db
 from app.db.seed import seed_database
+from app.api.sector_passport_router import router as sector_passport_router
+from app.api.sector_router import router as sector_router
 from app.api.document_router import router as document_router
 from app.api.calculation_router import router as calculation_router
 from app.api.reporting_router import router as reporting_router
@@ -39,6 +41,8 @@ app.add_middleware(
 )
 
 # Include API Routers
+app.include_router(sector_passport_router, prefix=settings.API_V1_STR)
+app.include_router(sector_router, prefix=settings.API_V1_STR)
 app.include_router(document_router, prefix=settings.API_V1_STR)
 app.include_router(calculation_router, prefix=settings.API_V1_STR)
 app.include_router(reporting_router, prefix=settings.API_V1_STR)

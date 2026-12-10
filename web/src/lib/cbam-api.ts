@@ -1312,3 +1312,55 @@ export function markNotificationRead(
     json('POST', { actor: actor ?? 'user' })
   )
 }
+
+export type SectorProfile = {
+  name: string
+  unit: string
+  products: Record<string, string>
+  components: { key: string; label: string; guidance: string; unit: string }[]
+}
+
+export type SectorInput = {
+  installation: string
+  sector: string
+  cn_code: string
+  start: string
+  end: string
+  quantity: number
+  records: Record<string, { basis?: 'reported' | 'default' | 'estimated' | null } & (
+    | { value: number; evidence: string }
+    | { quantity: number; quantity_unit: string; factor_per_unit: number; evidence: string }
+  )>
+}
+
+export type SectorReport = {
+  id: number
+  status: string
+  inputs: SectorInput
+  result: {
+    contributions: Record<string, number>
+    total_tco2e: number
+    intensity: number
+    intensity_unit: string
+    quantity_unit: string
+  }
+}
+
+export const getSectorCatalog = () => request<Record<string, SectorProfile>>('/sectors')
+export const saveSectorAssessment = (body: SectorInput) =>
+  request<SectorReport>('/sector-assessments', json('POST', body))
+
+export const getSectorAssessment = (id: number) => request<SectorReport>(`/sector-assessments/${id}`)
+
+
+export type SectorPassport = Pick<PassportState,
+  'version_number' | 'status' | 'status_wording' | 'input_hash' | 'required_role' | 'allowed_next' | 'verifier_details'
+> & { versions: number[]; history: HistoryRow[] }
+
+export const getSectorPassport = (id: number) =>
+  request<SectorPassport>(`/sector-assessments/${id}/passport`)
+export const reviewSectorPassport = (id: number, body: Parameters<typeof transitionPassport>[1]) =>
+  request<SectorPassport>(`/sector-assessments/${id}/passport/transition`, json('POST', body))
+export const listSectorAssessments = (installation: string) =>
+  request<({ id: number } & Pick<SectorInput, 'sector' | 'cn_code' | 'start' | 'end'>)[]>(
+    '/sector-assessments?installation=' + encodeURIComponent(installation))

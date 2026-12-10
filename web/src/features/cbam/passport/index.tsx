@@ -48,6 +48,7 @@ import { useCbamStore, type ReviewStatus } from '@/stores/cbam-store'
 import { ActingAs } from '../components/acting-as'
 import { CbamTopBar } from '../components/cbam-top-bar'
 import { GapChecklist } from '../components/gap-checklist'
+import { AssessmentPicker } from '../sectors/assessment-view'
 import { PageHeader } from '../components/page-header'
 import { StatusBadge } from '../components/status-badge'
 import { StatusWorkflow } from '../components/status-workflow'
@@ -281,6 +282,7 @@ export function PassportPage() {
     <>
       <CbamTopBar />
       <Main>
+        <AssessmentPicker to='/passport' />
         <StepIndicator current={5} />
         <PageHeader
           title='Emissions Passport'
