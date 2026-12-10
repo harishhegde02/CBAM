@@ -32,10 +32,21 @@ tests/
     unit/test_monte_carlo.py     # seed 42, repeatability, wider band with fallbacks
     unit/test_insights.py        # breakdown, scenarios, tips, tornado, cost estimate
     integration/test_api_flow.py # Incomplete -> fallback -> Draft -> User-Confirmed, PDF, insights API
+    unit/test_compliance_*.py    # ledger, 50 t thresholds, liability, penalty, budget, forecast, anomalies, deadlines
+    integration/test_compliance_flow.py # buyer -> shipments -> check -> summary -> dismiss anomaly
 ```
 
 The latest coverage report is saved in `reports/coverage.txt` (calculation, validation, gaps, review
 and registry modules are all above 85 %).
+
+## Priority 3: compliance monitor
+
+The **Compliance monitor** page (`/compliance`) tracks shipments per EU buyer against the 50 t CBAM de minimis
+threshold (with a "check before shipping" warning), the certificate liability each shipment creates on its pinned
+passport version, an SEE target and carbon budget from monthly bills, a year-end forecast, bill anomalies,
+deadlines with in-app notifications, and a penalty exposure simulator. Cost and penalty figures are labelled as
+estimates. Load demo data with `python -m app.db.seed --demo` (workspace `WS-DEMO`).
+See [`docs/PRIORITY3.md`](docs/PRIORITY3.md).
 
 ## Priority 2: carbon insights
 

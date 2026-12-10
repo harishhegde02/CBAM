@@ -1,0 +1,3 @@
+# The TanStack Router plugin regenerates this file with LF on every Vite run.
+# Keep it LF in the working tree so core.autocrlf=true does not mark it as modified.
+web/src/routeTree.gen.ts text eol=lf

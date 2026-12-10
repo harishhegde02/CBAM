@@ -52,6 +52,65 @@ class Settings(BaseSettings):
     TIP_SWITCH_TO_FUEL: str = "natural_gas"
     SENSITIVITY_SWING: float = 0.10  # +/- 10 % one-at-a-time
 
+    # ------------------------------------------------------------------
+    # Priority 3: CBAM compliance monitor. Regulatory constants with sources.
+    # ------------------------------------------------------------------
+    # De minimis: 50 t per EU importer per calendar year, cumulative over all CBAM
+    # goods except electricity and hydrogen. Regulation (EU) 2025/2083 amending
+    # Reg. (EU) 2023/956, Art. 2a. Above it ALL that importer's CBAM imports of the
+    # year are liable, and it must be an authorised declarant before exceeding it.
+    CBAM_DE_MINIMIS_T: float = 50.0
+    # CN prefixes left out of the 50 t count (electricity 2716, hydrogen 2804 10).
+    CBAM_DE_MINIMIS_EXCLUDED_CN: tuple = ("2716", "280410")
+    # Alert levels as a share of the threshold (project choice, not regulation).
+    THRESHOLD_INFO: float = 0.70
+    THRESHOLD_WARNING: float = 0.90
+    THRESHOLD_CRITICAL: float = 1.00
+    # First year of the definitive period (certificates are owed from 2026 imports).
+    CBAM_DEFINITIVE_START_YEAR: int = 2026
+
+    # Penalty for an authorised declarant that does not surrender certificates:
+    # EUR 100 per tCO2e not covered, indexed to EU consumer prices (Reg. 2023/956
+    # Art. 26(1), referring to Directive 2003/87/EC Art. 16(3)). Index factor is a
+    # user input; 1.0 = unindexed. Paying it does not remove the surrender obligation.
+    PENALTY_AUTHORISED_EUR_PER_T: float = 100.0
+    PENALTY_INFLATION_INDEX: float = 1.0
+    # Penalty for importing without authorisation: 3 to 5 times the above, i.e.
+    # EUR 300-500 per tCO2e on ALL embedded emissions of that year's imports.
+    # Paying it exempts the importer from declaration and certificate surrender for
+    # those imports (so nothing is "still owed").
+    # VERIFY against EUR-Lex Art. 26(2a) of Reg. (EU) 2023/956 as amended by Reg. (EU) 2025/2083.
+    PENALTY_UNAUTHORISED_MIN_EUR_PER_T: float = 300.0
+    PENALTY_UNAUTHORISED_MAX_EUR_PER_T: float = 500.0
+
+    # Deadlines (Reg. 2025/2083): declaration + surrender for year N by 30 Sep N+1
+    # (first: 30 Sep 2027 for 2026). Certificate sales on the common platform start
+    # 1 Feb 2027. 2026 prices are quarterly, published in the first calendar week
+    # after the quarter (VERIFY the exact day each quarter); weekly from 2027.
+    DECLARATION_DUE_MONTH: int = 9
+    DECLARATION_DUE_DAY: int = 30
+    CERTIFICATE_SALES_START: str = "2027-02-01"
+    PRICE_PUBLICATION_DAYS_AFTER_QUARTER: int = 7
+    # Deadlines within this many days create an in-app notification.
+    DEADLINE_NOTIFY_DAYS: int = 60
+
+    # Bill anomaly detection (project choice): robust z-score on median/MAD and the
+    # change against the previous period. Needs this many periods of history.
+    ANOMALY_Z_THRESHOLD: float = 3.5
+    ANOMALY_PCT_CHANGE: float = 0.40
+    ANOMALY_MIN_PERIODS: int = 4
+    # Year-end forecast: a linear trend is added from this many months of data.
+    FORECAST_LINEAR_MIN_MONTHS: int = 4
+
+    # Optional e-mail for notifications. Disabled by default; nothing is sent in tests.
+    SMTP_ENABLED: bool = False
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = ""
+    NOTIFY_EMAIL_TO: str = ""
+
     # Embeddings
     EMBEDDING_MODEL_NAME: str = "all-MiniLM-L6-v2"
 

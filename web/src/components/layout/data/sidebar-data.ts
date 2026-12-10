@@ -1,5 +1,6 @@
 import {
   Lightbulb,
+  Gauge,
   Bell,
   BookOpen,
   Building2,
@@ -63,6 +64,11 @@ export const sidebarData: SidebarData = {
           title: 'Carbon insights',
           url: '/insights',
           icon: Lightbulb,
+        },
+        {
+          title: 'Compliance monitor',
+          url: '/compliance',
+          icon: Gauge,
         },
       ],
     },

@@ -24,6 +24,7 @@ import { Route as errors503RouteImport } from './routes/(errors)/503'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedAllocationRouteImport } from './routes/_authenticated/allocation'
 import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
+import { Route as AuthenticatedComplianceRouteImport } from './routes/_authenticated/compliance'
 import { Route as AuthenticatedInsightsRouteImport } from './routes/_authenticated/insights'
 import { Route as AuthenticatedPassportRouteImport } from './routes/_authenticated/passport'
 import { Route as AuthenticatedReviewRouteImport } from './routes/_authenticated/review'
@@ -119,6 +120,11 @@ const AuthenticatedAllocationRoute = AuthenticatedAllocationRouteImport.update({
 const AuthenticatedAssistantRoute = AuthenticatedAssistantRouteImport.update({
   id: '/assistant',
   path: '/assistant',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedComplianceRoute = AuthenticatedComplianceRouteImport.update({
+  id: '/compliance',
+  path: '/compliance',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedInsightsRoute = AuthenticatedInsightsRouteImport.update({
@@ -255,6 +261,7 @@ export interface FileRoutesByFullPath {
   '/503': typeof errors503Route
   '/allocation': typeof AuthenticatedAllocationRoute
   '/assistant': typeof AuthenticatedAssistantRoute
+  '/compliance': typeof AuthenticatedComplianceRoute
   '/insights': typeof AuthenticatedInsightsRoute
   '/passport': typeof AuthenticatedPassportRoute
   '/review': typeof AuthenticatedReviewRoute
@@ -289,6 +296,7 @@ export interface FileRoutesByTo {
   '/503': typeof errors503Route
   '/allocation': typeof AuthenticatedAllocationRoute
   '/assistant': typeof AuthenticatedAssistantRoute
+  '/compliance': typeof AuthenticatedComplianceRoute
   '/insights': typeof AuthenticatedInsightsRoute
   '/passport': typeof AuthenticatedPassportRoute
   '/review': typeof AuthenticatedReviewRoute
@@ -329,6 +337,7 @@ export interface FileRoutesById {
   '/(errors)/503': typeof errors503Route
   '/_authenticated/allocation': typeof AuthenticatedAllocationRoute
   '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
+  '/_authenticated/compliance': typeof AuthenticatedComplianceRoute
   '/_authenticated/insights': typeof AuthenticatedInsightsRoute
   '/_authenticated/passport': typeof AuthenticatedPassportRoute
   '/_authenticated/review': typeof AuthenticatedReviewRoute
@@ -368,6 +377,7 @@ export interface FileRouteTypes {
     | '/503'
     | '/allocation'
     | '/assistant'
+    | '/compliance'
     | '/insights'
     | '/passport'
     | '/review'
@@ -402,6 +412,7 @@ export interface FileRouteTypes {
     | '/503'
     | '/allocation'
     | '/assistant'
+    | '/compliance'
     | '/insights'
     | '/passport'
     | '/review'
@@ -441,6 +452,7 @@ export interface FileRouteTypes {
     | '/(errors)/503'
     | '/_authenticated/allocation'
     | '/_authenticated/assistant'
+    | '/_authenticated/compliance'
     | '/_authenticated/insights'
     | '/_authenticated/passport'
     | '/_authenticated/review'
@@ -583,6 +595,13 @@ declare module '@tanstack/react-router' {
       path: '/assistant'
       fullPath: '/assistant'
       preLoaderRoute: typeof AuthenticatedAssistantRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/compliance': {
+      id: '/_authenticated/compliance'
+      path: '/compliance'
+      fullPath: '/compliance'
+      preLoaderRoute: typeof AuthenticatedComplianceRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/insights': {
@@ -769,6 +788,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedSettingsRouteRoute: typeof AuthenticatedSettingsRouteRouteWithChildren
   AuthenticatedAllocationRoute: typeof AuthenticatedAllocationRoute
   AuthenticatedAssistantRoute: typeof AuthenticatedAssistantRoute
+  AuthenticatedComplianceRoute: typeof AuthenticatedComplianceRoute
   AuthenticatedInsightsRoute: typeof AuthenticatedInsightsRoute
   AuthenticatedPassportRoute: typeof AuthenticatedPassportRoute
   AuthenticatedReviewRoute: typeof AuthenticatedReviewRoute
@@ -787,6 +807,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedSettingsRouteRoute: AuthenticatedSettingsRouteRouteWithChildren,
   AuthenticatedAllocationRoute: AuthenticatedAllocationRoute,
   AuthenticatedAssistantRoute: AuthenticatedAssistantRoute,
+  AuthenticatedComplianceRoute: AuthenticatedComplianceRoute,
   AuthenticatedInsightsRoute: AuthenticatedInsightsRoute,
   AuthenticatedPassportRoute: AuthenticatedPassportRoute,
   AuthenticatedReviewRoute: AuthenticatedReviewRoute,

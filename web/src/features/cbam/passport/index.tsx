@@ -654,6 +654,11 @@ export function PassportPage() {
                   </Link>
                 </Button>
               )}
+              <Button asChild variant='secondary'>
+                <Link to='/compliance'>
+                  Compliance monitor <ArrowRight className='size-4' />
+                </Link>
+              </Button>
               <Button variant='outline' onClick={() => void exportPack('csv')} disabled={exporting !== null || !result}>
                 <Download className='size-4' />
                 {exporting === 'csv' ? 'Generating…' : 'Download evidence CSV'}

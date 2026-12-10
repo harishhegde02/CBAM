@@ -1,75 +1,88 @@
-........................................................................ [ 58%]
-...................................................                      [100%]
-=============================== warnings summary ===============================
-tests/test_document_ai.py::test_parse_csv_spreadsheet
-  /usr/local/lib/python3.13/site-packages/pyarrow/vendored/version.py:424: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x7fe0d1d362f0>
-    @property
+........................................................................ [ 38%]
+........................................................................ [ 77%]
+...........................................                              [100%]
+============================== warnings summary ===============================
+tests/test_stage5_rag_and_reporting.py::test_rag_query_precursor_guidance
+  C:\Program Files\WindowsApps\PythonSoftwareFoundation.Python.3.13_3.13.3824.0_x64__qbz5n2kfra8p0\Lib\re\_parser.py:292: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000022635BFAF20>
+    def tell(self):
   Enable tracemalloc to get traceback where the object was allocated.
   See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================================ tests coverage ================================
-_______________ coverage: platform linux, python 3.13.18-final-0 _______________
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.13.14-final-0 _______________
 
 Name                                          Stmts   Miss  Cover   Missing
 ---------------------------------------------------------------------------
-app/__init__.py                                   1      0   100%
-app/api/__init__.py                               0      0   100%
-app/api/calculation_router.py                    32     19    41%   27-70, 79-90
-app/api/document_router.py                      161      7    96%   71, 96-99, 159, 210
-app/api/insights_router.py                       71      3    96%   75, 107-108
-app/api/passport_router.py                       93      4    96%   109-110, 128-129
-app/api/registry_router.py                       33      1    97%   45
-app/api/reporting_router.py                      39      7    82%   24, 29-30, 50-51, 70-71
-app/api/workspace_router.py                     198     32    84%   160-161, 166-170, 188, 205-213, 225-226, 234, 236-237, 257-263, 276, 284-285, 294
-app/config.py                                    41      0   100%
-app/db/__init__.py                                3      0   100%
-app/db/database.py                               34      8    76%   18-22, 48, 53, 59, 63
-app/db/models.py                                314      0   100%
-app/db/seed.py                                   51      5    90%   230-233, 239
-app/main.py                                      33      6    82%   19-21, 52, 60-61
-app/modules/__init__.py                           0      0   100%
-app/modules/audit/__init__.py                     0      0   100%
-app/modules/audit/log.py                         19      0   100%
-app/modules/calculation/__init__.py               0      0   100%
-app/modules/calculation/engine.py               297     23    92%   47, 63, 66, 79, 90, 106, 120, 129, 135, 137, 176, 178, 188, 204, 208, 218, 234, 289-290, 328, 330, 499, 542
-app/modules/calculation/factors.py               46     10    78%   48-49, 65, 82, 94-99, 112
-app/modules/calculation/unit_converter.py        95     10    89%   90, 96, 98, 100, 102, 104, 126, 144, 230, 241
-app/modules/calculation/workspace_calc.py        64      1    98%   94
-app/modules/document_ai/__init__.py               0      0   100%
-app/modules/document_ai/extractor.py             65     10    85%   9, 17, 31, 38, 89-93, 133
-app/modules/document_ai/generate_samples.py     171    171     0%   3-467
-app/modules/document_ai/metadata.py              38     11    71%   17-18, 37, 42, 46, 50-55
-app/modules/document_ai/parser.py                74     34    54%   18-19, 38-43, 57-66, 80, 102-122, 124, 128
-app/modules/gaps/__init__.py                      0      0   100%
-app/modules/gaps/fallbacks.py                   134      3    98%   142, 196-197
-app/modules/gaps/register.py                    177      5    97%   83, 201-204, 216-217
-app/modules/insights/__init__.py                  0      0   100%
-app/modules/insights/analysis.py                283      8    97%   185, 198, 209, 284-285, 353-354, 357
-app/modules/insights/cost.py                     45      0   100%
-app/modules/rag/__init__.py                       0      0   100%
-app/modules/rag/assistant.py                     21      1    95%   19
-app/modules/rag/indexer.py                      155     83    46%   27-28, 33-34, 55, 67-116, 121-128, 149-175, 183, 200, 202-204, 209, 213-219, 226, 248
-app/modules/registry/__init__.py                  0      0   100%
-app/modules/registry/factors.py                 116      0   100%
-app/modules/reporting/__init__.py                 0      0   100%
-app/modules/reporting/csv_generator.py           74      6    92%   83-86, 104, 110
-app/modules/reporting/pdf_generator.py          241      6    98%   273, 428, 537, 588, 601, 666
-app/modules/review/__init__.py                    0      0   100%
-app/modules/review/status.py                    132      0   100%
-app/modules/uncertainty/__init__.py               0      0   100%
-app/modules/uncertainty/monte_carlo.py          108     11    90%   31, 48, 61, 114, 118, 137, 146, 159-162, 165
-app/modules/validation/__init__.py                0      0   100%
-app/modules/validation/rules.py                 255     14    95%   96-97, 113-115, 245, 268, 297, 334-337, 364, 420
-app/schemas/__init__.py                           8      0   100%
-app/schemas/audit.py                             16      0   100%
-app/schemas/calculation.py                       85      0   100%
-app/schemas/common.py                            21      0   100%
-app/schemas/company.py                           44      0   100%
-app/schemas/document.py                          65      0   100%
-app/schemas/rag.py                               17      0   100%
-app/schemas/registry.py                          31      0   100%
-app/schemas/workspace.py                        131      0   100%
+app\__init__.py                                   1      0   100%
+app\api\__init__.py                               0      0   100%
+app\api\calculation_router.py                    32     19    41%   27-70, 79-90
+app\api\compliance_router.py                    188     37    80%   67, 72, 79-81, 91, 108-109, 122-124, 135, 140, 166-170, 175-177, 187, 192-193, 199-200, 216, 233-234, 240, 245-249, 254-256, 269
+app\api\document_router.py                      161      7    96%   71, 96-99, 159, 210
+app\api\insights_router.py                       71      3    96%   75, 107-108
+app\api\passport_router.py                       93      4    96%   109-110, 128-129
+app\api\registry_router.py                       33      1    97%   45
+app\api\reporting_router.py                      39      7    82%   24, 29-30, 50-51, 70-71
+app\api\workspace_router.py                     198     32    84%   160-161, 166-170, 188, 205-213, 225-226, 234, 236-237, 257-263, 276, 284-285, 294
+app\config.py                                    67      0   100%
+app\db\__init__.py                                3      0   100%
+app\db\database.py                               34      8    76%   18-22, 48, 53, 59, 63
+app\db\models.py                                398      0   100%
+app\db\seed.py                                  106     55    48%   262-329, 341-346, 352-354
+app\main.py                                      35      6    83%   20-22, 54, 62-63
+app\modules\__init__.py                           0      0   100%
+app\modules\audit\__init__.py                     0      0   100%
+app\modules\audit\log.py                         19      0   100%
+app\modules\calculation\__init__.py               0      0   100%
+app\modules\calculation\engine.py               297     23    92%   47, 63, 66, 79, 90, 106, 120, 129, 135, 137, 176, 178, 188, 204, 208, 218, 234, 289-290, 328, 330, 499, 542
+app\modules\calculation\factors.py               46     10    78%   48-49, 65, 82, 94-99, 112
+app\modules\calculation\unit_converter.py        95     10    89%   90, 96, 98, 100, 102, 104, 126, 144, 230, 241
+app\modules\calculation\workspace_calc.py        64      1    98%   94
+app\modules\compliance\__init__.py                0      0   100%
+app\modules\compliance\anomalies.py             114      1    99%   66
+app\modules\compliance\budget.py                265     21    92%   85, 88, 93, 100, 103, 106-107, 190, 207, 212, 272-275, 327, 344-351
+app\modules\compliance\deadlines.py             136      5    96%   42, 46, 86, 143, 177
+app\modules\compliance\forecast.py              104      1    99%   117
+app\modules\compliance\ledger.py                126      7    94%   68, 92, 100, 126, 160, 163, 183
+app\modules\compliance\liability.py              85      0   100%
+app\modules\compliance\penalty.py                26      0   100%
+app\modules\compliance\summary.py                30      1    97%   31
+app\modules\compliance\thresholds.py             88      1    99%   75
+app\modules\document_ai\__init__.py               0      0   100%
+app\modules\document_ai\extractor.py             65     10    85%   9, 17, 31, 38, 89-93, 133
+app\modules\document_ai\generate_samples.py     171    171     0%   3-467
+app\modules\document_ai\metadata.py              38     11    71%   17-18, 37, 42, 46, 50-55
+app\modules\document_ai\parser.py                74     34    54%   18-19, 38-43, 57-66, 80, 102-122, 124, 128
+app\modules\gaps\__init__.py                      0      0   100%
+app\modules\gaps\fallbacks.py                   134      3    98%   142, 196-197
+app\modules\gaps\register.py                    177      4    98%   201-204, 216-217
+app\modules\insights\__init__.py                  0      0   100%
+app\modules\insights\analysis.py                283      8    97%   185, 198, 209, 284-285, 353-354, 357
+app\modules\insights\cost.py                     45      0   100%
+app\modules\rag\__init__.py                       0      0   100%
+app\modules\rag\assistant.py                     21      1    95%   19
+app\modules\rag\indexer.py                      155     88    43%   27-28, 33-34, 55, 67-116, 121-128, 143-144, 149-175, 183, 202-204, 209, 222-236, 248
+app\modules\registry\__init__.py                  0      0   100%
+app\modules\registry\factors.py                 116      0   100%
+app\modules\reporting\__init__.py                 0      0   100%
+app\modules\reporting\csv_generator.py           74      6    92%   83-86, 104, 110
+app\modules\reporting\pdf_generator.py          241      6    98%   273, 428, 537, 588, 601, 666
+app\modules\review\__init__.py                    0      0   100%
+app\modules\review\status.py                    132      0   100%
+app\modules\uncertainty\__init__.py               0      0   100%
+app\modules\uncertainty\monte_carlo.py          108     11    90%   31, 48, 61, 114, 118, 137, 146, 159-162, 165
+app\modules\validation\__init__.py                0      0   100%
+app\modules\validation\rules.py                 255     14    95%   96-97, 113-115, 245, 268, 297, 334-337, 364, 420
+app\schemas\__init__.py                           8      0   100%
+app\schemas\audit.py                             16      0   100%
+app\schemas\calculation.py                       85      0   100%
+app\schemas\common.py                            21      0   100%
+app\schemas\company.py                           44      0   100%
+app\schemas\compliance.py                       285      0   100%
+app\schemas\document.py                          65      0   100%
+app\schemas\rag.py                               17      0   100%
+app\schemas\registry.py                          31      0   100%
+app\schemas\workspace.py                        131      0   100%
 ---------------------------------------------------------------------------
-TOTAL                                          4132    499    88%
-123 passed, 1 warning in 18.40s
+TOTAL                                          5746    627    89%
+187 passed, 1 warning in 15.98s

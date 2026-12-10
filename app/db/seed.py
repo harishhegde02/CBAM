@@ -221,12 +221,125 @@ def seed_session(db: Session) -> None:
     db.commit()
 
 
-def seed_database():
+DEMO_WORKSPACE = "WS-DEMO"
+DEMO_INPUTS = {
+    "cn_code": "7318 15 82",
+    "includes_indirect": True,
+    "production": {
+        "product_family": "Steel Fasteners",
+        "target": {"value": 500.0, "unit": "t"},
+        "total_installation": {"value": 625.0, "unit": "t"},
+        "utility_coverage": "shared",
+    },
+    "uses_fuel": True,
+    "fuels": [{
+        "fuel_key": "furnace_oil", "name": "Furnace oil",
+        "quantity": {"value": 15000.0, "unit": "L"},
+        "ncv": {"value": 0.0402, "unit": "GJ/L", "evidence_ref": "lab certificate"},
+        "ef": {"value": 0.0774, "unit": "tCO2/GJ", "evidence_ref": "lab certificate"},
+        "oxidation_factor": {"value": 1.0, "unit": "fraction", "evidence_ref": "lab certificate"},
+    }],
+    "electricity": {
+        "consumed": {"value": 250000.0, "unit": "kWh"},
+        "grid_ef": {"value": 0.716, "unit": "tCO2/MWh", "evidence_ref": "supplier factor letter"},
+    },
+    "precursors": [{
+        "key": "wire_rod", "name": "Steel wire rod", "cn_code": "7213 91",
+        "quantity": {"value": 520.0, "unit": "t"},
+        "supplier_see": {"value": 1.85, "unit": "tCO2/t", "evidence_ref": "supplier declaration"},
+    }],
+    "process": {"mode": "none", "reason": "Cold forging and heat treatment with electric furnaces only."},
+}
+
+
+def seed_demo(db: Session) -> bool:
+    """Optional Priority 3 demo set (workspace WS-DEMO). Idempotent; returns False if it already exists.
+
+    3 EU buyers (about 35 t -> info, 46 t -> warning, 52 t and not authorised -> critical), 12 months of
+    electricity and furnace-oil bills (Dec 2025 - Nov 2026) with one electricity spike in August 2026,
+    monthly production entries for 2026 and a target SEE of 2.2 tCO2/t.
+    """
+    import calendar
+    import datetime
+    import hashlib
+
+    from app.db.models import DocumentRecord, ExtractedFieldAudit, Workspace
+    from app.modules.calculation.workspace_calc import run_workspace_calculation
+    from app.modules.compliance import budget, ledger
+    from app.modules.gaps.register import compute_gaps, get_or_create_workspace
+    from app.schemas.workspace import WorkspaceInputs
+
+    if db.get(Workspace, DEMO_WORKSPACE) is not None:
+        return False
+    seed_session(db)
+    ws = get_or_create_workspace(db, DEMO_WORKSPACE)
+    ws.company_name = "Demo Fasteners Pvt Ltd"
+    ws.installation_name = "Demo cold-forging plant"
+    ws.cn_code = "7318 15 82"
+    ws.reporting_start = datetime.date(2026, 1, 1)
+    ws.reporting_end = datetime.date(2026, 12, 31)
+    ws.inputs_json = WorkspaceInputs.model_validate(DEMO_INPUTS).model_dump_json()
+
+    months = [(2025, 12)] + [(2026, m) for m in range(1, 12)]
+    wobble = [1.00, 0.98, 1.02, 0.99, 1.01, 1.03, 0.97, 1.00, 2.20, 1.02, 0.99, 1.01]  # index 8 = Aug 2026 spike
+    for (year, month), factor in zip(months, wobble):
+        start = datetime.date(year, month, 1)
+        end = datetime.date(year, month, calendar.monthrange(year, month)[1])
+        days = (end - start).days + 1
+        for utility, name, category, unit, per_day in (
+            ("electricity", "electricity_consumed", "scope2_electricity", "kWh", 250000.0 / 365 * factor),
+            ("fuel", "furnace_oil_quantity", "scope1_fuel", "L", 15000.0 / 365 * (factor if factor < 2 else 1.0)),
+        ):
+            value = round(per_day * days, 1)
+            filename = f"demo_{utility}_bill_{year}_{month:02d}.pdf"
+            digest = hashlib.sha256(f"{DEMO_WORKSPACE}-{filename}".encode()).hexdigest()
+            db.add(DocumentRecord(document_hash=digest, filename=filename, workspace_id=DEMO_WORKSPACE, page_count=1,
+                                  file_size_bytes=1000, supplier="Demo utility", account_number=f"{utility}-001",
+                                  utility_type=utility, bill_number=f"{utility[:3].upper()}-{year}{month:02d}",
+                                  bill_date=end, period_start=start, period_end=end))
+            db.flush()
+            db.add(ExtractedFieldAudit(document_hash=digest, field_name=name, field_category=category,
+                                       raw_extracted_value=str(value), raw_unit=unit, effective_value=str(value),
+                                       effective_unit=unit, evidence_snippet=f"{value} {unit}"))
+    db.flush()
+    compute_gaps(db, DEMO_WORKSPACE)
+    run_workspace_calculation(db, DEMO_WORKSPACE, actor="demo-seed")
+
+    for month in range(1, 12):
+        days = calendar.monthrange(2026, month)[1]
+        budget.save_production(db, DEMO_WORKSPACE, 2026, month, product_t=round(500.0 * days / 365, 2),
+                               wire_rod_t=round(520.0 * days / 365, 2), actor="demo-seed")
+    budget.save_settings(db, DEMO_WORKSPACE, 2026, actor="demo-seed", target_see=2.2, annual_budget_tco2=1100.0,
+                         benchmark_tco2_per_t=0.0, cscf=1.0, carbon_price_paid_eur_per_t=0.0)
+
+    buyers = [
+        ("Rhein Fasteners GmbH (demo)", "DE", True, [(2, 12.0), (5, 11.5), (9, 11.5)]),
+        ("Lyon Visserie SAS (demo)", "FR", True, [(3, 15.0), (6, 16.0), (10, 15.0)]),
+        ("Po Valley Bulloni S.r.l. (demo)", "IT", False, [(1, 18.0), (4, 17.0), (8, 17.0)]),
+    ]
+    invoice = 100
+    for name, country, authorised, shipments in buyers:
+        customer = ledger.create_customer(db, DEMO_WORKSPACE, name, country, None, authorised,
+                                          datetime.date(2025, 12, 15) if authorised else None, actor="demo-seed")
+        for month, tonnes in shipments:
+            invoice += 1
+            ledger.create_shipment(db, DEMO_WORKSPACE, customer.id, datetime.date(2026, month, 15), tonnes,
+                                   f"DEMO-INV-{invoice}", status="shipped", actor="demo-seed")
+    db.commit()
+    return True
+
+
+def seed_database(demo: bool = False):
+    import os
+
     init_db()
     db = SessionLocal()
     try:
         seed_session(db)
         print("Database initialized and successfully seeded with pilot CN codes and default factors.")
+        if demo or os.getenv("SEED_DEMO", "").strip() in {"1", "true", "yes"}:
+            created = seed_demo(db)
+            print("Priority 3 demo workspace WS-DEMO " + ("created." if created else "already exists."))
     except Exception as e:
         db.rollback()
         print(f"Error seeding database: {e}")
@@ -236,4 +349,6 @@ def seed_database():
 
 
 if __name__ == "__main__":
-    seed_database()
+    import sys
+
+    seed_database(demo="--demo" in sys.argv)

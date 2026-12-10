@@ -817,3 +817,498 @@ export function estimateCost(workspaceId: string, body: CostInputs): Promise<Cos
 export function getCostParameters(): Promise<CostParameters> {
   return request<CostParameters>('/insights/cost-parameters')
 }
+
+// ---------------------------------------------------------------------
+// Priority 3: CBAM compliance monitor
+// ---------------------------------------------------------------------
+
+export type AlertLevel = 'info' | 'warning' | 'critical'
+
+export interface ComplianceAlert {
+  code: string
+  level: AlertLevel
+  message: string
+  customer_id: number | null
+  entity: string | null
+}
+
+export interface EuCustomer {
+  id: number
+  workspace_id: string
+  name: string
+  country: string | null
+  eori: string | null
+  authorised_declarant: boolean
+  authorised_date: string | null
+  other_known_imports: Record<string, number>
+}
+
+export interface EuCustomerInput {
+  workspace_id: string
+  name: string
+  country?: string | null
+  eori?: string | null
+  authorised_declarant?: boolean
+  authorised_date?: string | null
+  actor?: string
+}
+
+export interface ShipmentRow {
+  id: number
+  workspace_id: string
+  customer_id: number
+  cn_code: string
+  ship_date: string
+  tonnes: number
+  invoice_ref: string
+  status: 'planned' | 'shipped'
+  passport_version_id: number | null
+  input_hash: string | null
+}
+
+export interface ShipmentInput {
+  workspace_id: string
+  customer_id: number
+  ship_date: string
+  tonnes: number
+  invoice_ref: string
+  cn_code?: string
+  status?: 'planned' | 'shipped'
+  actor?: string
+}
+
+export interface CustomerThreshold {
+  customer_id: number
+  customer_name: string
+  year: number
+  authorised_declarant: boolean
+  authorised_date: string | null
+  shipped_t: number
+  planned_t: number
+  other_known_t: number
+  buyer_total_known_t: number
+  projected_t: number
+  threshold_t: number
+  share: number
+  level: AlertLevel | null
+  exceeded: boolean
+  crossing_date: string | null
+  alerts: ComplianceAlert[]
+}
+
+export interface ShipmentCheck {
+  customer_id: number
+  customer_name: string
+  year: number
+  before_t: number
+  after_t: number
+  threshold_t: number
+  level_before: AlertLevel | null
+  level_after: AlertLevel | null
+  crosses_threshold: boolean
+  authorised_declarant: boolean
+  message: string | null
+  alerts: ComplianceAlert[]
+}
+
+export interface ShipmentLiability {
+  shipment_id: number
+  invoice_ref: string
+  customer_id: number
+  ship_date: string
+  quarter: string
+  tonnes: number
+  status: string
+  passport_version: number | null
+  passport_status: string | null
+  see_tco2_per_t: number | null
+  liability_known: boolean
+  certificates: number | null
+  certificates_p5: number | null
+  certificates_p95: number | null
+  price_eur: number | null
+  price_period: string | null
+  price_published: boolean
+  cost_eur: number | null
+  cost_p5_eur: number | null
+  cost_p95_eur: number | null
+  warnings: string[]
+}
+
+export interface LiabilityTotal {
+  key: string
+  tonnes: number
+  certificates: number
+  certificates_p5: number
+  certificates_p95: number
+  cost_eur: number
+  cost_p5_eur: number
+  cost_p95_eur: number
+  shipments_without_liability: number
+}
+
+export interface LiabilitySummary {
+  label: 'ESTIMATE'
+  year: number
+  shipments: ShipmentLiability[]
+  by_customer: LiabilityTotal[]
+  by_quarter: LiabilityTotal[]
+  year_total: LiabilityTotal
+  parameters: Record<string, number>
+  formula: string
+  disclaimer: string
+}
+
+export interface MonthRow {
+  month: number
+  label: string
+  status: 'complete' | 'incomplete' | 'no_data'
+  missing_streams: string[]
+  production_source: 'monthly_entry' | 'pro_rated' | 'none'
+  see_basis: string | null
+  tco2: number | null
+  energy_tco2: number | null
+  precursor_tco2: number | null
+  production_t: number | null
+  see_tco2_per_t: number | null
+  cumulative_tco2: number | null
+  above_target: boolean | null
+}
+
+export interface BudgetStatus {
+  year: number
+  target_see: number | null
+  annual_budget_tco2: number | null
+  months: MonthRow[]
+  complete_months: number
+  cumulative_tco2: number
+  latest_month: number | null
+  latest_see: number | null
+  projected_annual_tco2: number | null
+  alerts: ComplianceAlert[]
+  notes: string[]
+}
+
+export interface ForecastSeries {
+  quantity: string
+  unit: string
+  method: 'run_rate' | 'linear' | 'none'
+  months_used: number
+  actual_to_date: number
+  run_rate: number | null
+  linear: number | null
+  central: number | null
+  low: number | null
+  high: number | null
+  band_basis: string
+  pro_rated_months: number[]
+  monthly_actual: (number | null)[]
+  monthly_projected: (number | null)[]
+}
+
+export interface ComplianceForecast {
+  label: 'ESTIMATE'
+  year: number
+  as_of: string
+  tco2: ForecastSeries
+  shipped_t: ForecastSeries
+  cbam_cost_eur: ForecastSeries
+  notes: string[]
+}
+
+export interface BillAnomaly {
+  id: number
+  stream: string
+  document_id: number | null
+  filename: string | null
+  period_start: string | null
+  period_end: string | null
+  metric: string
+  value: number
+  median: number
+  z_score: number | null
+  pct_change: number | null
+  reasons: string[]
+  status: 'open' | 'dismissed'
+  dismiss_reason: string | null
+  dismissed_by: string | null
+}
+
+export interface AnomalyReport {
+  streams: {
+    stream: string
+    periods: number
+    status: 'ok' | 'not_enough_history'
+    message: string | null
+  }[]
+  anomalies: BillAnomaly[]
+  thresholds: Record<string, number>
+}
+
+export interface ComplianceDeadline {
+  kind: string
+  title: string
+  due_date: string | null
+  days_left: number | null
+  level: AlertLevel
+  detail: string
+  customer_id: number | null
+  verify: boolean
+}
+
+export interface ComplianceNotification {
+  id: number
+  kind: string
+  level: AlertLevel
+  message: string
+  due_date: string | null
+  emailed: boolean
+  read_at: string | null
+  created_at: string
+}
+
+export interface ComplianceSummary {
+  year: number
+  as_of: string
+  label: 'ESTIMATE'
+  alerts: ComplianceAlert[]
+  thresholds: CustomerThreshold[]
+  liability: LiabilitySummary
+  budget: BudgetStatus
+  forecast: ComplianceForecast
+  anomalies: AnomalyReport
+  deadlines: ComplianceDeadline[]
+}
+
+export interface ComplianceSettings {
+  workspace_id: string
+  year: number
+  target_see: number | null
+  annual_budget_tco2: number | null
+  benchmark_tco2_per_t: number
+  cscf: number
+  carbon_price_paid_eur_per_t: number
+}
+
+export interface PenaltyRequest {
+  certificates_due?: number | null
+  workspace_id?: string
+  year?: number
+  pct_not_surrendered: number
+  authorised: boolean
+  certificate_price_eur?: number | null
+  inflation_index?: number | null
+}
+
+export interface PenaltyEstimate {
+  label: 'ESTIMATE'
+  authorised: boolean
+  certificates_due: number
+  pct_not_surrendered: number
+  tco2_not_covered: number
+  rate_eur_per_t_min: number
+  rate_eur_per_t_max: number
+  inflation_index: number
+  penalty_min_eur: number
+  penalty_max_eur: number
+  exempt_from_surrender: boolean
+  /** Authorised case only; null when the unauthorised penalty exempts from surrender. */
+  certificates_still_owed: number | null
+  certificate_price_eur: number
+  still_owed_cost_eur: number | null
+  total_min_eur: number
+  total_max_eur: number
+  notes: string[]
+  disclaimer: string
+}
+
+const C = '/compliance'
+
+function qs(
+  params: Record<string, string | number | boolean | undefined | null>
+): string {
+  const search = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== '')
+      search.set(key, String(value))
+  }
+  return search.toString()
+}
+
+async function requestVoid(path: string, init?: RequestInit): Promise<void> {
+  const response = await fetch(`${V1}${path}`, { ...init, cache: 'no-store' })
+  if (!response.ok) {
+    let body: unknown = null
+    try {
+      body = await response.json()
+    } catch {
+      /* empty body */
+    }
+    const raw = (body as { detail?: unknown })?.detail
+    throw new ApiError(
+      typeof raw === 'string' ? raw : `HTTP ${response.status}`,
+      response.status,
+      body
+    )
+  }
+}
+
+export function getComplianceSummary(
+  workspaceId: string,
+  year: number
+): Promise<ComplianceSummary> {
+  return request<ComplianceSummary>(
+    `${C}/summary?${qs({ workspace_id: workspaceId, year })}`
+  )
+}
+
+export function getEuCustomers(workspaceId: string): Promise<EuCustomer[]> {
+  return request<EuCustomer[]>(
+    `${C}/customers?${qs({ workspace_id: workspaceId })}`
+  )
+}
+
+export function createEuCustomer(body: EuCustomerInput): Promise<EuCustomer> {
+  return request<EuCustomer>(`${C}/customers`, json('POST', body))
+}
+
+export function updateEuCustomer(
+  id: number,
+  body: Partial<EuCustomerInput>
+): Promise<EuCustomer> {
+  return request<EuCustomer>(`${C}/customers/${id}`, json('PATCH', body))
+}
+
+export function setOtherKnownImports(
+  id: number,
+  year: number,
+  tonnes: number,
+  actor?: string
+): Promise<EuCustomer> {
+  return request<EuCustomer>(
+    `${C}/customers/${id}/other-imports`,
+    json('PUT', { year, other_known_cbam_imports_t: tonnes, actor })
+  )
+}
+
+export function deleteEuCustomer(id: number, actor?: string): Promise<void> {
+  return requestVoid(`${C}/customers/${id}?${qs({ actor })}`, {
+    method: 'DELETE',
+  })
+}
+
+export function getShipments(
+  workspaceId: string,
+  year?: number
+): Promise<ShipmentRow[]> {
+  return request<ShipmentRow[]>(
+    `${C}/shipments?${qs({ workspace_id: workspaceId, year })}`
+  )
+}
+
+export function createShipment(
+  body: ShipmentInput
+): Promise<{ shipment: ShipmentRow; check: ShipmentCheck | null }> {
+  return request(`${C}/shipments`, json('POST', body))
+}
+
+export function updateShipment(
+  id: number,
+  body: Partial<ShipmentInput>
+): Promise<ShipmentRow> {
+  return request<ShipmentRow>(`${C}/shipments/${id}`, json('PATCH', body))
+}
+
+export function deleteShipment(id: number, actor?: string): Promise<void> {
+  return requestVoid(`${C}/shipments/${id}?${qs({ actor })}`, {
+    method: 'DELETE',
+  })
+}
+
+export function checkShipment(body: {
+  workspace_id: string
+  customer_id: number
+  ship_date: string
+  tonnes: number
+  cn_code?: string
+}): Promise<ShipmentCheck> {
+  return request<ShipmentCheck>(`${C}/shipments/check`, json('POST', body))
+}
+
+export function getComplianceSettings(
+  workspaceId: string,
+  year: number
+): Promise<ComplianceSettings> {
+  return request<ComplianceSettings>(
+    `${C}/settings?${qs({ workspace_id: workspaceId, year })}`
+  )
+}
+
+export function saveComplianceSettings(
+  body: ComplianceSettings & { actor?: string }
+): Promise<ComplianceSettings> {
+  return request<ComplianceSettings>(`${C}/settings`, json('PUT', body))
+}
+
+export function saveMonthlyProduction(body: {
+  workspace_id: string
+  year: number
+  month: number
+  product_t: number
+  wire_rod_t?: number | null
+  installation_t?: number | null
+  actor?: string
+}) {
+  return request<
+    { year: number; month: number; product_t: number; wire_rod_t: number | null }[]
+  >(`${C}/production`, json('PUT', body))
+}
+
+export function estimatePenalty(body: PenaltyRequest): Promise<PenaltyEstimate> {
+  return request<PenaltyEstimate>(`${C}/penalty-estimate`, json('POST', body))
+}
+
+export function getAnomalies(workspaceId: string): Promise<AnomalyReport> {
+  return request<AnomalyReport>(
+    `${C}/anomalies?${qs({ workspace_id: workspaceId })}`
+  )
+}
+
+export function dismissAnomaly(
+  id: number,
+  reason: string,
+  actor: string
+): Promise<BillAnomaly> {
+  return request<BillAnomaly>(
+    `${C}/anomalies/${id}/dismiss`,
+    json('POST', { reason, actor })
+  )
+}
+
+export function getDeadlines(
+  workspaceId: string,
+  year: number
+): Promise<ComplianceDeadline[]> {
+  return request<ComplianceDeadline[]>(
+    `${C}/deadlines?${qs({ workspace_id: workspaceId, year })}`
+  )
+}
+
+export function getNotifications(
+  workspaceId: string,
+  year: number
+): Promise<ComplianceNotification[]> {
+  return request<ComplianceNotification[]>(
+    `${C}/notifications?${qs({ workspace_id: workspaceId, year })}`
+  )
+}
+
+export function markNotificationRead(
+  id: number,
+  actor?: string
+): Promise<ComplianceNotification> {
+  return request<ComplianceNotification>(
+    `${C}/notifications/${id}/read`,
+    json('POST', { actor: actor ?? 'user' })
+  )
+}

@@ -428,6 +428,127 @@ class AuditLog(Base):
     timestamp = Column(DateTime, default=utc_now)
 
 
+# =====================================================================
+# Priority 3 additions: CBAM compliance monitor. All rows are per
+# workspace (the exporter's installation); every change is audit-logged.
+# =====================================================================
+from sqlalchemy import UniqueConstraint  # noqa: E402
+
+
+class EuCustomer(Base):
+    """An EU buyer (the importer who is, or must become, the CBAM declarant)."""
+    __tablename__ = "eu_customer"
+
+    id = Column(Integer, primary_key=True, index=True)
+    workspace_id = Column(String(100), nullable=False, index=True)
+    name = Column(String(255), nullable=False)
+    country = Column(String(100), nullable=True)
+    eori = Column(String(50), nullable=True)
+    authorised_declarant = Column(Boolean, default=False)
+    authorised_date = Column(Date, nullable=True)
+    created_at = Column(DateTime, default=utc_now)
+
+    shipments = relationship("Shipment", back_populates="customer")
+    other_imports = relationship("CustomerYearImports", back_populates="customer", cascade="all, delete-orphan")
+
+
+class CustomerYearImports(Base):
+    """The buyer's other CBAM imports in a year, as far as the exporter knows them."""
+    __tablename__ = "customer_year_imports"
+    __table_args__ = (UniqueConstraint("customer_id", "year", name="uq_customer_year"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    customer_id = Column(Integer, ForeignKey("eu_customer.id"), nullable=False, index=True)
+    year = Column(Integer, nullable=False)
+    other_known_cbam_imports_t = Column(Float, nullable=False, default=0.0)
+
+    customer = relationship("EuCustomer", back_populates="other_imports")
+
+
+class Shipment(Base):
+    """One shipment to an EU buyer, pinned to the passport version it was shipped under."""
+    __tablename__ = "shipment"
+    __table_args__ = (UniqueConstraint("workspace_id", "invoice_ref", name="uq_shipment_invoice"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    customer_id = Column(Integer, ForeignKey("eu_customer.id"), nullable=False, index=True)
+    workspace_id = Column(String(100), nullable=False, index=True)
+    cn_code = Column(String(20), nullable=False)
+    ship_date = Column(Date, nullable=False)
+    tonnes = Column(Float, nullable=False)
+    invoice_ref = Column(String(100), nullable=False)
+    passport_version_id = Column(Integer, ForeignKey("passport_version.id"), nullable=True)
+    input_hash = Column(String(64), nullable=True)
+    status = Column(String(20), default="planned")  # planned / shipped
+    created_at = Column(DateTime, default=utc_now)
+
+    customer = relationship("EuCustomer", back_populates="shipments")
+
+
+class ComplianceSettings(Base):
+    """Per workspace and year: SEE target, carbon budget and cost-estimate parameters."""
+    __tablename__ = "compliance_settings"
+    __table_args__ = (UniqueConstraint("workspace_id", "year", name="uq_compliance_settings"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    workspace_id = Column(String(100), nullable=False, index=True)
+    year = Column(Integer, nullable=False)
+    target_see = Column(Float, nullable=True)
+    annual_budget_tco2 = Column(Float, nullable=True)
+    benchmark_tco2_per_t = Column(Float, default=0.0)
+    cscf = Column(Float, default=1.0)
+    carbon_price_paid_eur_per_t = Column(Float, default=0.0)
+
+
+class MonthlyProduction(Base):
+    """Optional monthly production entry: needed for a monthly SEE."""
+    __tablename__ = "monthly_production"
+    __table_args__ = (UniqueConstraint("workspace_id", "year", "month", name="uq_monthly_production"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    workspace_id = Column(String(100), nullable=False, index=True)
+    year = Column(Integer, nullable=False)
+    month = Column(Integer, nullable=False)
+    product_t = Column(Float, nullable=False)
+    wire_rod_t = Column(Float, nullable=True)
+    installation_t = Column(Float, nullable=True)
+
+
+class AnomalyFlag(Base):
+    """A bill period flagged by the anomaly rules. The bill itself is never changed."""
+    __tablename__ = "anomaly_flag"
+
+    id = Column(Integer, primary_key=True, index=True)
+    workspace_id = Column(String(100), nullable=False, index=True)
+    fingerprint = Column(String(255), nullable=False, unique=True, index=True)
+    stream = Column(String(60), nullable=False)
+    document_id = Column(Integer, nullable=True)
+    period_start = Column(Date, nullable=True)
+    period_end = Column(Date, nullable=True)
+    details_json = Column(Text, nullable=True)
+    status = Column(String(20), default="open")  # open / dismissed
+    dismiss_reason = Column(Text, nullable=True)
+    dismissed_by = Column(String(100), nullable=True)
+    dismissed_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=utc_now)
+
+
+class ComplianceNotification(Base):
+    """In-app notification, stored once per dedupe key."""
+    __tablename__ = "compliance_notification"
+
+    id = Column(Integer, primary_key=True, index=True)
+    workspace_id = Column(String(100), nullable=False, index=True)
+    dedupe_key = Column(String(255), nullable=False, unique=True, index=True)
+    kind = Column(String(30), nullable=False)  # alert / deadline
+    level = Column(String(20), nullable=False)  # info / warning / critical
+    message = Column(Text, nullable=False)
+    due_date = Column(Date, nullable=True)
+    emailed = Column(Boolean, default=False)
+    read_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=utc_now)
+
+
 # ---------------------------------------------------------------------
 # Register immutability guard (Task 5): factor rows may only change
 # status (active -> superseded); any other update or any delete is refused.
