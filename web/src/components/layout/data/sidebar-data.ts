@@ -1,6 +1,7 @@
 import {
   Lightbulb,
   Gauge,
+  GitBranch,
   Bell,
   BookOpen,
   Building2,
@@ -69,6 +70,11 @@ export const sidebarData: SidebarData = {
           title: 'Compliance monitor',
           url: '/compliance',
           icon: Gauge,
+        },
+        {
+          title: 'Supply chain risk',
+          url: '/supply-chain',
+          icon: GitBranch,
         },
       ],
     },

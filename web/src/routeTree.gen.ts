@@ -29,6 +29,7 @@ import { Route as AuthenticatedInsightsRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedPassportRouteImport } from './routes/_authenticated/passport'
 import { Route as AuthenticatedReviewRouteImport } from './routes/_authenticated/review'
 import { Route as AuthenticatedSettingsRouteRouteImport } from './routes/_authenticated/settings/route'
+import { Route as AuthenticatedSupplyChainRouteImport } from './routes/_authenticated/supply-chain'
 import { Route as AuthenticatedUploadRouteImport } from './routes/_authenticated/upload'
 import { Route as AuthenticatedWorkspaceRouteImport } from './routes/_authenticated/workspace'
 import { Route as ClerkauthRouteRouteImport } from './routes/clerk/(auth)/route'
@@ -148,6 +149,12 @@ const AuthenticatedSettingsRouteRoute =
     path: '/settings',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedSupplyChainRoute =
+  AuthenticatedSupplyChainRouteImport.update({
+    id: '/supply-chain',
+    path: '/supply-chain',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedUploadRoute = AuthenticatedUploadRouteImport.update({
   id: '/upload',
   path: '/upload',
@@ -265,6 +272,7 @@ export interface FileRoutesByFullPath {
   '/insights': typeof AuthenticatedInsightsRoute
   '/passport': typeof AuthenticatedPassportRoute
   '/review': typeof AuthenticatedReviewRoute
+  '/supply-chain': typeof AuthenticatedSupplyChainRoute
   '/upload': typeof AuthenticatedUploadRoute
   '/workspace': typeof AuthenticatedWorkspaceRoute
   '/errors/$error': typeof AuthenticatedErrorsErrorRoute
@@ -300,6 +308,7 @@ export interface FileRoutesByTo {
   '/insights': typeof AuthenticatedInsightsRoute
   '/passport': typeof AuthenticatedPassportRoute
   '/review': typeof AuthenticatedReviewRoute
+  '/supply-chain': typeof AuthenticatedSupplyChainRoute
   '/upload': typeof AuthenticatedUploadRoute
   '/workspace': typeof AuthenticatedWorkspaceRoute
   '/': typeof AuthenticatedIndexRoute
@@ -341,6 +350,7 @@ export interface FileRoutesById {
   '/_authenticated/insights': typeof AuthenticatedInsightsRoute
   '/_authenticated/passport': typeof AuthenticatedPassportRoute
   '/_authenticated/review': typeof AuthenticatedReviewRoute
+  '/_authenticated/supply-chain': typeof AuthenticatedSupplyChainRoute
   '/_authenticated/upload': typeof AuthenticatedUploadRoute
   '/_authenticated/workspace': typeof AuthenticatedWorkspaceRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
@@ -381,6 +391,7 @@ export interface FileRouteTypes {
     | '/insights'
     | '/passport'
     | '/review'
+    | '/supply-chain'
     | '/upload'
     | '/workspace'
     | '/errors/$error'
@@ -416,6 +427,7 @@ export interface FileRouteTypes {
     | '/insights'
     | '/passport'
     | '/review'
+    | '/supply-chain'
     | '/upload'
     | '/workspace'
     | '/'
@@ -456,6 +468,7 @@ export interface FileRouteTypes {
     | '/_authenticated/insights'
     | '/_authenticated/passport'
     | '/_authenticated/review'
+    | '/_authenticated/supply-chain'
     | '/_authenticated/upload'
     | '/_authenticated/workspace'
     | '/_authenticated/'
@@ -632,6 +645,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsRouteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/supply-chain': {
+      id: '/_authenticated/supply-chain'
+      path: '/supply-chain'
+      fullPath: '/supply-chain'
+      preLoaderRoute: typeof AuthenticatedSupplyChainRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/upload': {
       id: '/_authenticated/upload'
       path: '/upload'
@@ -792,6 +812,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedInsightsRoute: typeof AuthenticatedInsightsRoute
   AuthenticatedPassportRoute: typeof AuthenticatedPassportRoute
   AuthenticatedReviewRoute: typeof AuthenticatedReviewRoute
+  AuthenticatedSupplyChainRoute: typeof AuthenticatedSupplyChainRoute
   AuthenticatedUploadRoute: typeof AuthenticatedUploadRoute
   AuthenticatedWorkspaceRoute: typeof AuthenticatedWorkspaceRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
@@ -811,6 +832,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedInsightsRoute: AuthenticatedInsightsRoute,
   AuthenticatedPassportRoute: AuthenticatedPassportRoute,
   AuthenticatedReviewRoute: AuthenticatedReviewRoute,
+  AuthenticatedSupplyChainRoute: AuthenticatedSupplyChainRoute,
   AuthenticatedUploadRoute: AuthenticatedUploadRoute,
   AuthenticatedWorkspaceRoute: AuthenticatedWorkspaceRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
